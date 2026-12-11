@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESTATELY – Premium Real Estate | Find Your Place. Define Your Lifestyle.</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Section 1: Sticky Navigation -->
+  <div id="mainNavbar"></div>
+
+  <!-- Section 2: Full-Width Hero Section -->
+  <section class="hero-banner">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="hero-badge">
+            <i class="bi bi-stars text-gold"></i>
+            <span>ESTATELY &bull; Find Your Place. Define Your Lifestyle.</span>
+          </div>
+          <h1 class="mb-3">Discover a Home That Inspires Your Future.</h1>
+          <p class="lead text-white-50 mb-4" style="max-width: 620px;">
+            Explore exceptional properties, premium locations, and homes that perfectly match your lifestyle.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="#heroSearchPanel" class="btn btn-gold btn-lg px-4"><i class="bi bi-search me-2"></i>Search Properties</a>
+            <a href="properties.html" class="btn btn-outline-light btn-lg px-4">Explore Properties <i class="bi bi-arrow-right ms-1"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Functional Property Search Panel -->
+  <div class="container" id="heroSearchPanel">
+    <div class="search-bar-box">
+      <form id="homeSearchForm" class="row g-3 align-items-end">
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold text-muted">Buy / Rent</label>
+          <select class="form-select" id="homePurpose">
+            <option value="">Buy &amp; Rent</option>
+            <option value="Buy">Buy</option>
+            <option value="Rent">Rent</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold text-muted">Property Location</label>
+          <input type="text" class="form-control" id="homeQuery" placeholder="Pune, Mumbai, Bandra...">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold text-muted">Property Type</label>
+          <select class="form-select" id="homeType">
+            <option value="">All Types</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold text-muted">Min Budget (₹)</label>
+          <select class="form-select" id="homeMinBudget">
+            <option value="">No Min</option>
+            <option value="100000">₹1 Lakh+</option>
+            <option value="10000000">₹1 Cr+</option>
+            <option value="30000000">₹3 Cr+</option>
+            <option value="50000000">₹5 Cr+</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold text-muted">Max Budget (₹)</label>
+          <select class="form-select" id="homeMaxBudget">
+            <option value="">No Max</option>
+            <option value="500000">Up to ₹5 L</option>
+            <option value="35000000">Up to ₹3.5 Cr</option>
+            <option value="75000000">Up to ₹7.5 Cr</option>
+            <option value="150000000">Up to ₹15 Cr</option>
+          </select>
+        </div>
+        <div class="col-md-1 d-grid">
+          <button type="submit" class="btn btn-royal" title="Search"><i class="bi bi-search"></i></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Section 3: Website Statistics -->
+  <section class="stats-strip mt-4">
+    <div class="container">
+      <div class="row g-4 text-center">
+        <div class="col-6 col-md-3">
+          <div class="stat-strip-num">2,500+</div>
+          <div class="small text-muted fw-medium">Properties Listed</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-strip-num">1,200+</div>
+          <div class="small text-muted fw-medium">Happy Customers</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-strip-num">150+</div>
+          <div class="small text-muted fw-medium">Professional Agents</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-strip-num">25+</div>
+          <div class="small text-muted fw-medium">Cities Covered</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Featured Properties -->
+  <section class="py-5">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+          <span class="section-eyebrow">Curated Portfolio</span>
+          <h2 class="section-title mb-0">Featured Luxury Properties</h2>
+        </div>
+        <a href="properties.html" class="btn btn-outline-royal">View All Properties <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+      <div class="row g-4" id="featuredPropertiesGrid"></div>
+    </div>
+  </section>
+
+  <!-- Section 5: Explore Property Categories -->
+  <section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-eyebrow">Browse by Lifestyle</span>
+        <h2 class="section-title">Explore Property Categories</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <a href="properties.html?type=1" class="category-card">
+            <img src="images/property-apartment.jpg" alt="Luxury Apartments">
+            <div class="category-overlay">
+              <h5 class="text-white fw-bold mb-0">Luxury Apartments</h5>
+              <small class="text-white-50">Skyline residences &amp; gated towers</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <a href="properties.html?type=6" class="category-card">
+            <img src="images/property-house.jpg" alt="Independent Houses">
+            <div class="category-overlay">
+              <h5 class="text-white fw-bold mb-0">Independent Houses</h5>
+              <small class="text-white-50">Private bungalows &amp; designer homes</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <a href="properties.html?type=2" class="category-card">
+            <img src="images/property-villa.jpg" alt="Villas">
+            <div class="category-overlay">
+              <h5 class="text-white fw-bold mb-0">Villas</h5>
+              <small class="text-white-50">Resort-style estates with private pools</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <a href="properties.html?type=5" class="category-card">
+            <img src="images/property-plot.svg" alt="Residential Plots">
+            <div class="category-overlay">
+              <h5 class="text-white fw-bold mb-0">Residential Plots</h5>
+              <small class="text-white-50">Clear-title NA luxury land parcels</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <a href="properties.html?type=4" class="category-card">
+            <img src="images/property-commercial.jpg" alt="Commercial Properties">
+            <div class="category-overlay">
+              <h5 class="text-white fw-bold mb-0">Commercial Properties</h5>
+              <small class="text-white-50">Grade-A corporate offices &amp; plazas</small>
+            </div>
+          </a>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <a href="properties.html?purpose=Rent" class="category-card">
+            <img src="images/property-bedroom.jpg" alt="Rental Properties">
+            <div class="category-overlay">
+              <h5 class="text-white fw-bold mb-0">Rental Properties</h5>
+              <small class="text-white-50">Turnkey executive &amp; luxury leases</small>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Why Choose Estately? -->
+  <section class="py-5">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-eyebrow">The Estately Standard</span>
+        <h2 class="section-title">Why Choose Estately?</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="ai-card h-100">
+            <div class="feature-icon-box"><i class="bi bi-patch-check"></i></div>
+            <h5 class="fw-bold">Verified Property Listings</h5>
+            <p class="small text-muted mb-0">Every residence undergoes RERA and title verification before appearing in our curated portfolio.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="ai-card h-100">
+            <div class="feature-icon-box"><i class="bi bi-person-badge"></i></div>
+            <h5 class="fw-bold">Professional Real Estate Agents</h5>
+            <p class="small text-muted mb-0">Work directly with regional specialists across Mumbai, Pune, Bangalore, Hyderabad, and Nashik.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="ai-card h-100">
+            <div class="feature-icon-box"><i class="bi bi-stars"></i></div>
+            <h5 class="fw-bold">Smart Property Recommendations</h5>
+            <p class="small text-muted mb-0">Interactive frontend matching highlights listings aligned with your preferred city, type, and budget.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="ai-card h-100">
+            <div class="feature-icon-box"><i class="bi bi-file-earmark-text"></i></div>
+            <h5 class="fw-bold">Transparent Property Information</h5>
+            <p class="small text-muted mb-0">Clear pricing, exact square footage, furnishing status, and amenity breakdowns with zero hidden details.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="ai-card h-100">
+            <div class="feature-icon-box"><i class="bi bi-chat-dots"></i></div>
+            <h5 class="fw-bold">Easy Enquiry Management</h5>
+            <p class="small text-muted mb-0">Message advisors directly and track every response inside your personal client dashboard.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="ai-card h-100">
+            <div class="feature-icon-box"><i class="bi bi-calendar2-check"></i></div>
+            <h5 class="fw-bold">Seamless Booking Experience</h5>
+            <p class="small text-muted mb-0">Schedule private site visits and place demo token reservations with instant status tracking.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: Smart Property Recommendations & Price Estimator (Simulated Frontend Intelligence) -->
+  <section class="py-5 bg-light-grey border-top border-bottom" id="aiSection">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-eyebrow">Simulated Frontend Intelligence</span>
+        <h2 class="section-title">Your Dream Home, Intelligently Discovered.</h2>
+        <p class="text-muted">Simulated heuristic matching and illustrative price estimation running 100% in your browser (not real ML/AI).</p>
+      </div>
+
+      <div class="row g-4 align-items-stretch">
+        <div class="col-lg-7">
+          <div class="ai-card h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div>
+                <span class="ai-pill mb-1"><i class="bi bi-stars"></i> Smart Recommendations (Simulated)</span>
+                <h4 class="fw-bold mb-0">Enter Your Preferences</h4>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <select class="form-select form-select-sm" id="recCity" style="width:auto;">
+                  <option value="">Any City</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Bangalore">Bangalore</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Nashik">Nashik</option>
+                </select>
+                <select class="form-select form-select-sm" id="recType" style="width:auto;">
+                  <option value="">Any Type</option>
+                </select>
+                <select class="form-select form-select-sm" id="recBeds" style="width:auto;">
+                  <option value="">Any Beds</option>
+                  <option value="2">2 BHK</option>
+                  <option value="3">3 BHK</option>
+                  <option value="4">4+ BHK</option>
+                </select>
+                <select class="form-select form-select-sm" id="recBudget" style="width:auto;">
+                  <option value="">Any Budget</option>
+                  <option value="30000000">~ ₹3 Cr</option>
+                  <option value="60000000">~ ₹6 Cr</option>
+                  <option value="120000000">~ ₹12 Cr</option>
+                </select>
+              </div>
+            </div>
+            <div class="row g-3 flex-grow-1" id="smartRecommendationsList"></div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="ai-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="ai-pill"><i class="bi bi-calculator"></i> Price Estimator</span>
+              <small class="text-muted">Demo Formula</small>
+            </div>
+            <h4 class="fw-bold mb-3">Illustrative Property Valuation</h4>
+            <form id="priceEstimatorForm" class="row g-3">
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Location</label>
+                <select class="form-select" id="estLocation" required></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Property Type</label>
+                <select class="form-select" id="estType" required></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Area (Sq. Ft.)</label>
+                <input type="number" class="form-control" id="estArea" value="2200" min="300" max="25000" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Bedrooms</label>
+                <select class="form-select" id="estBeds">
+                  <option value="0">0 (Commercial / Plot)</option>
+                  <option value="2">2 BHK</option>
+                  <option value="3" selected>3 BHK</option>
+                  <option value="4">4 BHK</option>
+                  <option value="5">5+ BHK</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Furnishing</label>
+                <select class="form-select" id="estFurnishing">
+                  <option value="Furnished">Furnished</option>
+                  <option value="Semi-Furnished" selected>Semi-Furnished</option>
+                  <option value="Unfurnished">Unfurnished</option>
+                </select>
+              </div>
+              <div class="col-12 d-grid">
+                <button type="submit" class="btn btn-royal">Calculate Estimate</button>
+              </div>
+            </form>
+            <div id="estResultBox" class="mt-3 p-3 rounded-3 bg-lavender-soft border d-none">
+              <div class="small text-muted">Estimated Value (<span id="estLocLabel"></span>)</div>
+              <div class="fs-3 fw-bold text-royal my-1" id="estMainPrice">₹0</div>
+              <div class="small text-dark">Range: <strong id="estRange"></strong> &bull; ~<span id="estSqftRate"></span>/sq.ft</div>
+              <div class="small text-muted mt-1" id="estSummaryText"></div>
+              <div class="small text-muted mt-1 fst-italic">Demonstration only; not an actual market appraisal.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 8: Meet Our Agents -->
+  <section class="py-5">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+          <span class="section-eyebrow">Advisory Team</span>
+          <h2 class="section-title mb-0">Meet Our Certified Agents</h2>
+        </div>
+        <a href="about.html#agentsDirectory" class="btn btn-outline-royal">All Advisors</a>
+      </div>
+      <div class="row g-4" id="homeAgentsGrid"></div>
+    </div>
+  </section>
+
+  <!-- Section 9: Customer Testimonials -->
+  <section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+      <div class="text-center mb-5">
+        <span class="section-eyebrow">Client Stories</span>
+        <h2 class="section-title">Trusted by Discerning Homeowners</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="ai-card h-100">
+            <div class="text-warning mb-2">★★★★★</div>
+            <p class="small text-muted mb-3">“ESTATELY made acquiring our Koregaon Park residence effortless. The private site visit scheduling and transparent documentation set a new benchmark.”</p>
+            <div class="fw-bold text-navy">Ananya Sharma</div>
+            <small class="text-muted">Pune &bull; Verified Buyer</small>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="ai-card h-100">
+            <div class="text-warning mb-2">★★★★★</div>
+            <p class="small text-muted mb-3">“The smart matching surfaced a Worli sea-facing residence that wasn’t even on our initial radar. Exceptional advisory from Nandini Kulkarni.”</p>
+            <div class="fw-bold text-navy">Kabir Malhotra</div>
+            <small class="text-muted">Mumbai &bull; Private Investor</small>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="ai-card h-100">
+            <div class="text-warning mb-2">★★★★★</div>
+            <p class="small text-muted mb-3">“From evaluating Indiranagar commercial suites to finalizing our corporate lease, the dashboard kept every enquiry and visit organized.”</p>
+            <div class="fw-bold text-navy">Priya Nair</div>
+            <small class="text-muted">Bangalore &bull; Corporate Client</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 10: Call to Action -->
+  <section class="py-5 bg-navy text-white">
+    <div class="container py-3 text-center">
+      <span class="section-eyebrow text-gold">Begin Your Journey</span>
+      <h2 class="display-6 fw-bold text-white mb-3">Ready to Find Your Perfect Property?</h2>
+      <p class="text-white-50 mx-auto mb-4" style="max-width: 600px;">Explore verified residences and commercial spaces or speak directly with an ESTATELY private client advisor.</p>
+      <div class="d-flex justify-content-center flex-wrap gap-3">
+        <a href="properties.html" class="btn btn-gold btn-lg px-4">Explore Properties</a>
+        <a href="contact.html" class="btn btn-outline-light btn-lg px-4">Contact Us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 11: Premium Footer -->
+  <div id="mainFooter"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/favourites.js"></script>
+  <script src="js/properties.js"></script>
+  <script src="js/ai-features.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      window.Auth.renderPublicNavbar('home');
+      window.Auth.renderPublicFooter();
+
+      const types = window.DB.getTable('PropertyTypes');
+      const locations = window.DB.getTable('Locations');
+      const allProps = window.DB.getEnrichedProperties();
+      const agents = window.DB.getTable('Agents');
+      const users = window.DB.getTable('Users');
+
+      const homeType = document.getElementById('homeType');
+      const estType = document.getElementById('estType');
+      const recType = document.getElementById('recType');
+      types.forEach((t) => {
+        homeType.innerHTML += `<option value="${t.id}">${window.DB.escapeHtml(t.name)}</option>`;
+        estType.innerHTML += `<option value="${t.id}">${window.DB.escapeHtml(t.name)}</option>`;
+        recType.innerHTML += `<option value="${t.id}">${window.DB.escapeHtml(t.name)}</option>`;
+      });
+
+      const estLoc = document.getElementById('estLocation');
+      locations.forEach((l) => {
+        estLoc.innerHTML += `<option value="${l.id}">${window.DB.escapeHtml(l.area)}, ${window.DB.escapeHtml(l.city)}</option>`;
+      });
+
+      // Featured Properties
+      const featured = allProps.filter((p) => p.featured || p.status === 'Available').slice(0, 6);
+      const grid = document.getElementById('featuredPropertiesGrid');
+      grid.innerHTML = featured.map((p) => window.PropertyModule.renderCard(p)).join('');
+      window.PropertyModule.bindFavouriteButtons(grid);
+
+      // Search Redirect
+      document.getElementById('homeSearchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const params = new URLSearchParams();
+        const purpose = document.getElementById('homePurpose').value;
+        const q = document.getElementById('homeQuery').value.trim();
+        const type = document.getElementById('homeType').value;
+        const min = document.getElementById('homeMinBudget').value;
+        const max = document.getElementById('homeMaxBudget').value;
+        if (purpose) params.set('purpose', purpose);
+        if (q) params.set('q', q);
+        if (type) params.set('type', type);
+        if (min) params.set('min', min);
+        if (max) params.set('max', max);
+        window.location.href = 'properties.html?' + params.toString();
+      });
+
+      // Price Estimator
+      function runEstimator() {
+        const res = window.AIFeatures.estimatePrice({
+          locationId: estLoc.value,
+          propertyTypeId: estType.value,
+          areaSqFt: document.getElementById('estArea').value,
+          bedrooms: document.getElementById('estBeds').value,
+          furnishingStatus: document.getElementById('estFurnishing').value
+        });
+        document.getElementById('estLocLabel').textContent = res.locationLabel;
+        document.getElementById('estMainPrice').textContent = window.DB.formatINR(res.estimated);
+        document.getElementById('estRange').textContent = `${window.DB.formatINR(res.lowRange)} – ${window.DB.formatINR(res.highRange)}`;
+        document.getElementById('estSqftRate').textContent = '₹' + res.pricePerSqFt.toLocaleString('en-IN');
+        document.getElementById('estSummaryText').textContent = res.summary;
+        document.getElementById('estResultBox').classList.remove('d-none');
+      }
+      document.getElementById('priceEstimatorForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        runEstimator();
+      });
+      runEstimator();
+
+      // Smart Recommendations
+      function renderRecommendations() {
+        const recs = window.AIFeatures.getRecommendations({
+          city: document.getElementById('recCity').value,
+          propertyTypeId: document.getElementById('recType').value,
+          bedrooms: document.getElementById('recBeds').value,
+          budget: document.getElementById('recBudget').value
+        }, 3);
+
+        document.getElementById('smartRecommendationsList').innerHTML = recs.map((p) => `
+          <div class="col-12">
+            <div class="border rounded-3 p-3 bg-ivory d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+              <div class="d-flex align-items-center gap-3">
+                <img src="${window.DB.escapeHtml(p.primaryImage)}" alt="${window.DB.escapeHtml(p.title)}" class="rounded-3 object-fit-cover" style="width:96px;height:74px;">
+                <div>
+                  <span class="match-score-badge mb-1 d-inline-block"><i class="bi bi-stars me-1"></i>${p.matchScore}% Match</span>
+                  <h6 class="fw-bold mb-0"><a href="property-details.html?id=${p.id}" class="text-navy">${window.DB.escapeHtml(p.title)}</a></h6>
+                  <small class="text-muted">${window.DB.escapeHtml(p.locationName)}, ${window.DB.escapeHtml(p.city)} &bull; ${p.areaSqFt.toLocaleString('en-IN')} sq.ft</small>
+                </div>
+              </div>
+              <div class="text-sm-end">
+                <div class="fw-bold text-royal fs-6">${window.DB.formatINR(p.price, p.listingPurpose)}</div>
+                <a href="property-details.html?id=${p.id}" class="btn btn-sm btn-outline-royal mt-1">View</a>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      ['recCity', 'recType', 'recBeds', 'recBudget'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', renderRecommendations);
+      });
+      renderRecommendations();
+
+      // Meet Our Agents (Top 4)
+      document.getElementById('homeAgentsGrid').innerHTML = agents.slice(0, 4).map((a) => {
+        const u = users.find((usr) => Number(usr.id) === Number(a.userId)) || {};
+        return `
+          <div class="col-md-6 col-lg-3">
+            <div class="ai-card h-100 text-center">
+              <div class="feature-icon-box mx-auto"><i class="bi bi-person-badge"></i></div>
+              <h5 class="fw-bold mb-1 fs-6">${window.DB.escapeHtml(u.fullName || 'Advisor')}</h5>
+              <div class="small text-royal fw-semibold mb-2">${window.DB.escapeHtml(a.specialization)}</div>
+              <div class="small text-muted mb-3">${window.DB.escapeHtml(u.city || 'India')} &bull; ${a.experienceYears} yrs exp.</div>
+              <a href="contact.html" class="btn btn-sm btn-outline-royal w-100">Contact Advisor</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    });
+  </script>
+</body>
+</html>

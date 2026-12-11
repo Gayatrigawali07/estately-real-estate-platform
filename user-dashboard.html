@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Dashboard | ESTATELY</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/dashboard.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <div class="dashboard-wrapper">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="dashboard-sidebar" id="dashboardSidebar">
+      <div class="sidebar-header">
+        <a class="navbar-brand-logo fs-5" href="index.html">
+          <span class="brand-mark"><i class="bi bi-buildings"></i></span>
+          <span>ESTATELY</span>
+        </a>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light border d-lg-none" id="sidebarToggleBtn"><i class="bi bi-list"></i></button>
+          <h5 class="mb-0 fw-bold" id="sectionTitle">Dashboard Overview</h5>
+        </div>
+        <div id="topbarUser"></div>
+      </header>
+
+      <main class="dashboard-content" id="dashboardContent"></main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/favourites.js"></script>
+  <script src="js/properties.js"></script>
+  <script src="js/ai-features.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = window.Auth.requireAuth(['Customer', 'Agent', 'Admin']);
+      if (!user) return;
+
+      const navItems = [
+        { type: 'label', text: 'Customer Workspace' },
+        { id: 'overview', label: 'Overview', icon: 'bi-grid' },
+        { id: 'profile', label: 'My Profile', icon: 'bi-person' },
+        { id: 'favourites', label: 'Favourite Properties', icon: 'bi-heart' },
+        { id: 'enquiries', label: 'My Enquiries', icon: 'bi-chat-dots' },
+        { id: 'visits', label: 'My Site Visits', icon: 'bi-calendar-check' },
+        { id: 'bookings', label: 'My Bookings', icon: 'bi-bookmark-check' },
+        { id: 'notifications', label: 'Notifications', icon: 'bi-bell' }
+      ];
+
+      function renderSection(section) {
+        const content = document.getElementById('dashboardContent');
+        const titleEl = document.getElementById('sectionTitle');
+        const esc = window.DB.escapeHtml;
+        const freshUser = window.Auth.getCurrentUser();
+        const allProps = window.DB.getEnrichedProperties();
+
+        if (section === 'overview') {
+          titleEl.textContent = 'Dashboard Overview';
+          const favs = window.FavouritesModule.getUserFavouriteProperties(freshUser.id);
+          const enqs = window.DB.getTable('Enquiries').filter((e) => Number(e.userId) === Number(freshUser.id));
+          const visits = window.DB.getTable('SiteVisits').filter((v) => Number(v.userId) === Number(freshUser.id));
+          const bookings = window.DB.getTable('Bookings').filter((b) => Number(b.userId) === Number(freshUser.id));
+          const recs = window.AIFeatures.getRecommendations({ city: freshUser.city }, 3);
+
+          content.innerHTML = `
+            <div class="row g-3 mb-4">
+              <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Saved Favourites</div><div class="stat-value">${favs.length}</div></div><div class="stat-icon lavender"><i class="bi bi-heart-fill"></i></div></div></div></div>
+              <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">My Enquiries</div><div class="stat-value">${enqs.length}</div></div><div class="stat-icon royal"><i class="bi bi-chat-dots-fill"></i></div></div></div></div>
+              <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Site Visits</div><div class="stat-value">${visits.length}</div></div><div class="stat-icon gold"><i class="bi bi-calendar-check-fill"></i></div></div></div></div>
+              <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">My Bookings</div><div class="stat-value">${bookings.length}</div></div><div class="stat-icon green"><i class="bi bi-bookmark-check-fill"></i></div></div></div></div>
+            </div>
+            <div class="row g-4">
+              <div class="col-lg-8">
+                <div class="panel-card h-100">
+                  <div class="panel-card-header">
+                    <div><span class="ai-pill me-2"><i class="bi bi-stars"></i> Smart Picks</span><span class="fw-bold">Recommended in ${esc(freshUser.city)}</span></div>
+                    <a href="properties.html" class="btn btn-sm btn-outline-royal">Browse All</a>
+                  </div>
+                  <div class="panel-card-body">
+                    <div class="row g-3">${recs.map((p) => window.PropertyModule.renderCard(p, `<span class="match-score-badge">${p.matchScore}% Match</span>`)).join('')}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="panel-card h-100">
+                  <div class="panel-card-header"><h6 class="mb-0 fw-bold">Recent Activities</h6></div>
+                  <div class="list-group list-group-flush small">
+                    ${enqs.slice(-3).reverse().map((e) => `<div class="list-group-item py-2"><i class="bi bi-chat-dots text-royal me-2"></i>Enquiry: <strong>${esc(e.subject)}</strong> <span class="badge bg-light text-dark border ms-1">${esc(e.status)}</span></div>`).join('')}
+                    ${visits.slice(-3).reverse().map((v) => `<div class="list-group-item py-2"><i class="bi bi-calendar-check text-gold me-2"></i>Visit on <strong>${esc(v.visitDate)}</strong> (${esc(v.status)})</div>`).join('')}
+                    ${bookings.slice(-2).reverse().map((b) => `<div class="list-group-item py-2"><i class="bi bi-bookmark-check text-success me-2"></i>Booking #${b.id} (${esc(b.status)})</div>`).join('')}
+                    ${(!enqs.length && !visits.length && !bookings.length) ? '<div class="list-group-item text-muted py-4 text-center">No recent activity yet.</div>' : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          window.PropertyModule.bindFavouriteButtons(content);
+        }
+
+        if (section === 'profile') {
+          titleEl.textContent = 'My Profile';
+          content.innerHTML = `
+            <div class="panel-card" style="max-width: 680px;">
+              <div class="panel-card-header"><h5 class="mb-0 fw-bold">Profile Information</h5></div>
+              <div class="panel-card-body">
+                <form id="profileForm" class="row g-3">
+                  <div class="col-md-6"><label class="form-label small fw-semibold">Full Name</label><input type="text" class="form-control" id="pName" value="${esc(freshUser.fullName)}" required></div>
+                  <div class="col-md-6"><label class="form-label small fw-semibold">Email</label><input type="email" class="form-control" value="${esc(freshUser.email)}" disabled></div>
+                  <div class="col-md-6"><label class="form-label small fw-semibold">Phone</label><input type="text" class="form-control" id="pPhone" value="${esc(freshUser.phone)}" required></div>
+                  <div class="col-md-6"><label class="form-label small fw-semibold">Preferred City</label><input type="text" class="form-control" id="pCity" value="${esc(freshUser.city)}" required></div>
+                  <div class="col-md-6"><label class="form-label small fw-semibold">New Password (optional)</label><input type="password" class="form-control" id="pPass" placeholder="Leave blank to keep current"></div>
+                  <div class="col-12"><button type="submit" class="btn btn-royal">Save Changes</button></div>
+                </form>
+              </div>
+            </div>
+          `;
+          document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const updates = {
+              fullName: document.getElementById('pName').value.trim(),
+              phone: document.getElementById('pPhone').value.trim(),
+              city: document.getElementById('pCity').value.trim()
+            };
+            const newPass = document.getElementById('pPass').value;
+            if (newPass && newPass.length >= 6) updates.password = newPass;
+            window.DB.updateRecord('Users', freshUser.id, updates);
+            window.DB.showToast('Profile updated!', 'success');
+          });
+        }
+
+        if (section === 'favourites') {
+          titleEl.textContent = 'Favourite Properties';
+          const favs = window.FavouritesModule.getUserFavouriteProperties(freshUser.id);
+          content.innerHTML = favs.length
+            ? `<div class="row g-4">${favs.map((p) => window.PropertyModule.renderCard(p)).join('')}</div>`
+            : `<div class="empty-state-box"><i class="bi bi-heart"></i><h5>No Saved Favourites</h5><p class="text-muted">Explore properties and click the heart icon to save them here.</p><a href="properties.html" class="btn btn-royal btn-sm">Explore Properties</a></div>`;
+          window.PropertyModule.bindFavouriteButtons(content);
+        }
+
+        if (section === 'enquiries') {
+          titleEl.textContent = 'My Enquiries';
+          const enqs = window.DB.getTable('Enquiries').filter((e) => Number(e.userId) === Number(freshUser.id));
+          content.innerHTML = enqs.length ? `
+            <div class="panel-card"><div class="table-responsive"><table class="table table-luxury mb-0">
+              <thead><tr><th>Property</th><th>Subject &amp; Message</th><th>Advisor Reply</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+                ${enqs.map((e) => {
+                  const p = allProps.find((pr) => Number(pr.id) === Number(e.propertyId)) || { title: 'Property #' + e.propertyId };
+                  return `<tr>
+                    <td class="fw-semibold"><a href="property-details.html?id=${e.propertyId}">${esc(p.title)}</a></td>
+                    <td><div class="fw-semibold">${esc(e.subject)}</div><small class="text-muted">${esc(e.message)}</small></td>
+                    <td class="small">${e.reply ? esc(e.reply) : '<span class="text-muted">Awaiting reply</span>'}</td>
+                    <td><span class="badge ${e.status === 'Replied' ? 'bg-success' : 'bg-warning text-dark'}">${esc(e.status)}</span></td>
+                    <td class="small text-muted">${esc(e.createdAt)}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table></div></div>` : `<div class="empty-state-box"><i class="bi bi-chat-dots"></i><h5>No Enquiries Yet</h5><p class="text-muted mb-0">Send an enquiry from any property details page.</p></div>`;
+        }
+
+        if (section === 'visits') {
+          titleEl.textContent = 'My Site Visits';
+          const visits = window.DB.getTable('SiteVisits').filter((v) => Number(v.userId) === Number(freshUser.id));
+          content.innerHTML = visits.length ? `
+            <div class="panel-card"><div class="table-responsive"><table class="table table-luxury mb-0">
+              <thead><tr><th>Property</th><th>Date &amp; Time</th><th>Notes</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${visits.map((v) => {
+                  const p = allProps.find((pr) => Number(pr.id) === Number(v.propertyId)) || { title: 'Property' };
+                  return `<tr>
+                    <td class="fw-semibold"><a href="property-details.html?id=${v.propertyId}">${esc(p.title)}</a></td>
+                    <td>${esc(v.visitDate)} at ${esc(v.visitTime)}</td>
+                    <td class="small text-muted">${esc(v.notes || '-')}</td>
+                    <td><span class="badge ${v.status === 'Approved' ? 'bg-success' : v.status === 'Completed' ? 'bg-primary' : v.status === 'Cancelled' ? 'bg-danger' : 'bg-warning text-dark'}">${esc(v.status)}</span></td>
+                    <td>${v.status === 'Pending' ? `<button class="btn btn-sm btn-outline-danger cancel-visit-btn" data-id="${v.id}">Cancel</button>` : '-'}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table></div></div>` : `<div class="empty-state-box"><i class="bi bi-calendar-x"></i><h5>No Site Visits Scheduled</h5></div>`;
+          content.querySelectorAll('.cancel-visit-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              window.DB.updateRecord('SiteVisits', btn.dataset.id, { status: 'Cancelled' });
+              window.DB.showToast('Site visit cancelled.', 'info');
+              renderSection('visits');
+            });
+          });
+        }
+
+        if (section === 'bookings') {
+          titleEl.textContent = 'My Bookings';
+          const bookings = window.DB.getTable('Bookings').filter((b) => Number(b.userId) === Number(freshUser.id));
+          const payments = window.DB.getTable('Payments');
+          content.innerHTML = bookings.length ? `
+            <div class="panel-card"><div class="table-responsive"><table class="table table-luxury mb-0">
+              <thead><tr><th>ID</th><th>Property</th><th>Token Amount</th><th>Payment Status</th><th>Booking Status</th><th>Date</th></tr></thead>
+              <tbody>
+                ${bookings.map((b) => {
+                  const p = allProps.find((pr) => Number(pr.id) === Number(b.propertyId)) || { title: 'Property' };
+                  const pay = payments.find((pm) => Number(pm.bookingId) === Number(b.id)) || { paymentStatus: 'Pending', transactionRef: '-' };
+                  return `<tr>
+                    <td>#${b.id}</td>
+                    <td class="fw-semibold"><a href="property-details.html?id=${b.propertyId}">${esc(p.title)}</a></td>
+                    <td class="fw-bold text-royal">${window.DB.formatINR(b.tokenAmount)}</td>
+                    <td><span class="badge ${pay.paymentStatus === 'Paid' ? 'bg-success' : 'bg-warning text-dark'}">${esc(pay.paymentStatus)}</span> <small class="text-muted d-block">${esc(pay.transactionRef)}</small></td>
+                    <td><span class="badge ${b.status === 'Confirmed' ? 'bg-success' : b.status === 'Cancelled' ? 'bg-danger' : 'bg-warning text-dark'}">${esc(b.status)}</span></td>
+                    <td class="small text-muted">${esc(b.bookingDate)}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table></div></div>` : `<div class="empty-state-box"><i class="bi bi-bookmark"></i><h5>No Bookings Yet</h5></div>`;
+        }
+
+        if (section === 'notifications') {
+          titleEl.textContent = 'Notifications';
+          content.innerHTML = window.DashboardUI.renderNotificationsPanel(freshUser.id);
+          document.getElementById('markAllReadBtn')?.addEventListener('click', () => {
+            const all = window.DB.getTable('Notifications').map((n) => Number(n.userId) === Number(freshUser.id) ? { ...n, isRead: true } : n);
+            window.DB.saveTable('Notifications', all);
+            window.DB.showToast('All notifications marked as read.', 'info');
+            renderSection('notifications');
+          });
+        }
+      }
+
+      window.DashboardUI.initShell({
+        user,
+        roleLabel: user.roleName,
+        navItems,
+        activeSection: 'overview',
+        onSectionChange: renderSection
+      });
+      renderSection('overview');
+    });
+  </script>
+</body>
+</html>

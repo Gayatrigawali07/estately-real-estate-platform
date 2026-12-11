@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Listings | ESTATELY</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <div id="mainNavbar"></div>
+
+  <section class="py-4 bg-white border-bottom">
+    <div class="container">
+      <nav aria-label="breadcrumb" class="mb-2">
+        <ol class="breadcrumb small mb-0">
+          <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+          <li class="breadcrumb-item active">Properties</li>
+        </ol>
+      </nav>
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <h1 class="h2 fw-bold mb-0">Explore Properties</h1>
+          <span class="small text-muted" id="resultCountLabel">Showing 0 properties</span>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
+            <button type="button" class="btn btn-outline-royal active" id="viewGridBtn" title="Grid View"><i class="bi bi-grid-3x3-gap"></i></button>
+            <button type="button" class="btn btn-outline-royal" id="viewListBtn" title="List View"><i class="bi bi-list-ul"></i></button>
+          </div>
+          <select class="form-select form-select-sm" id="sortBy" style="width:auto;">
+            <option value="newest">Sort: Newest First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container">
+      <div class="row g-4">
+        <!-- Left Filter Panel -->
+        <div class="col-lg-3">
+          <div class="ai-card sticky-top" style="top: 90px;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="fw-bold mb-0">Filter Properties</h5>
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="resetFiltersBtn">Reset</button>
+            </div>
+            <form id="filterForm" class="row g-3">
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Search Keyword</label>
+                <input type="text" class="form-control form-control-sm" id="fQuery" placeholder="Name, area, city...">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Buy / Rent</label>
+                <select class="form-select form-select-sm" id="fPurpose">
+                  <option value="">All</option>
+                  <option value="Buy">Buy</option>
+                  <option value="Rent">Rent</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Property Type</label>
+                <select class="form-select form-select-sm" id="fType">
+                  <option value="">All</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">City</label>
+                <select class="form-select form-select-sm" id="fCity">
+                  <option value="">All Cities</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Bangalore">Bangalore</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Nashik">Nashik</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Location</label>
+                <select class="form-select form-select-sm" id="fLocation">
+                  <option value="">All</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Min Price (₹)</label>
+                <input type="number" class="form-control form-control-sm" id="fMinPrice" placeholder="Min">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Max Price (₹)</label>
+                <input type="number" class="form-control form-control-sm" id="fMaxPrice" placeholder="Max">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Bedrooms</label>
+                <select class="form-select form-select-sm" id="fBeds">
+                  <option value="">Any</option>
+                  <option value="0">0 (Comm/Plot)</option>
+                  <option value="2">2 BHK</option>
+                  <option value="3">3 BHK</option>
+                  <option value="4">4+ BHK</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Bathrooms</label>
+                <select class="form-select form-select-sm" id="fBaths">
+                  <option value="">Any</option>
+                  <option value="2">2+ Baths</option>
+                  <option value="3">3+ Baths</option>
+                  <option value="4">4+ Baths</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Furnishing</label>
+                <select class="form-select form-select-sm" id="fFurnishing">
+                  <option value="">Any</option>
+                  <option value="Furnished">Furnished</option>
+                  <option value="Semi-Furnished">Semi-Furnished</option>
+                  <option value="Unfurnished">Unfurnished</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Status</label>
+                <select class="form-select form-select-sm" id="fStatus">
+                  <option value="">All</option>
+                  <option value="Available">Available</option>
+                  <option value="Booked">Booked</option>
+                  <option value="Sold">Sold</option>
+                </select>
+              </div>
+              <div class="col-12 d-grid">
+                <button type="submit" class="btn btn-royal btn-sm">Apply Filters</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right Listings Grid -->
+        <div class="col-lg-9">
+          <div class="ai-card mb-4 bg-lavender-soft border-0">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="ai-pill bg-white"><i class="bi bi-stars"></i> Smart Property Matching</span>
+              <small class="text-muted">Simulated Frontend Matching</small>
+            </div>
+            <div class="row g-2" id="smartMatchStrip"></div>
+          </div>
+
+          <div class="row g-4" id="propertiesGrid"></div>
+
+          <nav class="mt-5" aria-label="Property pagination">
+            <ul class="pagination justify-content-center" id="paginationContainer"></ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="mainFooter"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/favourites.js"></script>
+  <script src="js/properties.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/ai-features.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const initPurpose = urlParams.get('purpose') || '';
+      window.Auth.renderPublicNavbar(initPurpose === 'Buy' ? 'buy' : initPurpose === 'Rent' ? 'rent' : 'properties');
+      window.Auth.renderPublicFooter();
+
+      const fType = document.getElementById('fType');
+      window.DB.getTable('PropertyTypes').forEach((t) => {
+        fType.innerHTML += `<option value="${t.id}">${window.DB.escapeHtml(t.name)}</option>`;
+      });
+
+      const fLoc = document.getElementById('fLocation');
+      window.DB.getTable('Locations').forEach((l) => {
+        fLoc.innerHTML += `<option value="${l.id}">${window.DB.escapeHtml(l.area)}</option>`;
+      });
+
+      if (initPurpose) document.getElementById('fPurpose').value = initPurpose;
+      if (urlParams.get('q')) document.getElementById('fQuery').value = urlParams.get('q');
+      if (urlParams.get('city')) document.getElementById('fCity').value = urlParams.get('city');
+      if (urlParams.get('type')) document.getElementById('fType').value = urlParams.get('type');
+      if (urlParams.get('min')) document.getElementById('fMinPrice').value = urlParams.get('min');
+      if (urlParams.get('max')) document.getElementById('fMaxPrice').value = urlParams.get('max');
+
+      let currentPage = 1;
+      let viewMode = 'grid';
+
+      function getCriteria() {
+        return {
+          query: document.getElementById('fQuery').value,
+          purpose: document.getElementById('fPurpose').value,
+          propertyTypeId: document.getElementById('fType').value,
+          city: document.getElementById('fCity').value,
+          locationId: document.getElementById('fLocation').value,
+          minPrice: document.getElementById('fMinPrice').value,
+          maxPrice: document.getElementById('fMaxPrice').value,
+          bedrooms: document.getElementById('fBeds').value,
+          bathrooms: document.getElementById('fBaths').value,
+          furnishingStatus: document.getElementById('fFurnishing').value,
+          status: document.getElementById('fStatus').value,
+          sortBy: document.getElementById('sortBy').value
+        };
+      }
+
+      function renderListings() {
+        const criteria = getCriteria();
+        const filtered = window.SearchModule.filterAndSort(criteria);
+        const paged = window.SearchModule.paginate(filtered, currentPage, 6);
+
+        document.getElementById('resultCountLabel').textContent = `Showing ${paged.totalItems} propert${paged.totalItems === 1 ? 'y' : 'ies'}`;
+
+        const grid = document.getElementById('propertiesGrid');
+        if (!paged.items.length) {
+          grid.innerHTML = `
+            <div class="col-12">
+              <div class="empty-state-box">
+                <i class="bi bi-search"></i>
+                <h5 class="fw-bold">No Matching Properties Found</h5>
+                <p class="text-muted mb-3">Try adjusting your price range, city, or bedroom filters.</p>
+                <button class="btn btn-outline-royal btn-sm" id="emptyResetBtn">Clear All Filters</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('emptyResetBtn')?.addEventListener('click', resetAll);
+        } else {
+          grid.innerHTML = paged.items.map((p) => window.PropertyModule.renderCard(p, '', viewMode)).join('');
+          window.PropertyModule.bindFavouriteButtons(grid);
+        }
+
+        const matches = window.AIFeatures.getSmartMatches(criteria, 3);
+        document.getElementById('smartMatchStrip').innerHTML = matches.map((m) => `
+          <div class="col-md-4">
+            <a href="property-details.html?id=${m.id}" class="d-block bg-white rounded-3 p-2 border text-decoration-none">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="match-score-badge">${m.matchScore}% Match</span>
+                <span class="small fw-bold text-royal">${window.DB.formatINR(m.price, m.listingPurpose)}</span>
+              </div>
+              <div class="small fw-bold text-navy text-truncate">${window.DB.escapeHtml(m.title)}</div>
+              <div class="text-muted" style="font-size:0.75rem;">${window.DB.escapeHtml(m.locationName)}, ${window.DB.escapeHtml(m.city)}</div>
+            </a>
+          </div>
+        `).join('');
+
+        const pagEl = document.getElementById('paginationContainer');
+        if (paged.totalPages <= 1) {
+          pagEl.innerHTML = '';
+          return;
+        }
+        let pagHtml = '';
+        for (let i = 1; i <= paged.totalPages; i++) {
+          pagHtml += `<li class="page-item ${i === paged.currentPage ? 'active' : ''}"><button class="page-link" data-page="${i}">${i}</button></li>`;
+        }
+        pagEl.innerHTML = pagHtml;
+        pagEl.querySelectorAll('[data-page]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentPage = Number(btn.dataset.page);
+            renderListings();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function resetAll() {
+        document.getElementById('filterForm').reset();
+        document.getElementById('sortBy').value = 'newest';
+        currentPage = 1;
+        renderListings();
+      }
+
+      document.getElementById('viewGridBtn').addEventListener('click', function () {
+        viewMode = 'grid';
+        this.classList.add('active');
+        document.getElementById('viewListBtn').classList.remove('active');
+        renderListings();
+      });
+
+      document.getElementById('viewListBtn').addEventListener('click', function () {
+        viewMode = 'list';
+        this.classList.add('active');
+        document.getElementById('viewGridBtn').classList.remove('active');
+        renderListings();
+      });
+
+      document.getElementById('filterForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        currentPage = 1;
+        renderListings();
+      });
+      document.getElementById('sortBy').addEventListener('change', () => {
+        currentPage = 1;
+        renderListings();
+      });
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetAll);
+
+      renderListings();
+    });
+  </script>
+</body>
+</html>

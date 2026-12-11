@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Dashboard | ESTATELY</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/dashboard.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <div class="dashboard-wrapper">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="dashboard-sidebar" id="dashboardSidebar">
+      <div class="sidebar-header">
+        <a class="navbar-brand-logo fs-5" href="index.html">
+          <span class="brand-mark"><i class="bi bi-buildings"></i></span>
+          <span>ESTATELY <span class="text-gold">Agent</span></span>
+        </a>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light border d-lg-none" id="sidebarToggleBtn"><i class="bi bi-list"></i></button>
+          <h5 class="mb-0 fw-bold" id="sectionTitle">Agent Overview</h5>
+        </div>
+        <div id="topbarUser"></div>
+      </header>
+      <main class="dashboard-content" id="dashboardContent"></main>
+    </div>
+  </div>
+
+  <!-- Edit Property Modal -->
+  <div class="modal fade" id="editPropModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Edit Property</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="editPropForm">
+          <div class="modal-body row g-3" id="editPropFields"></div>
+          <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-royal">Update Property</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reply Enquiry Modal -->
+  <div class="modal fade" id="replyEnqModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold">Reply to Enquiry</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form id="replyEnqForm">
+          <div class="modal-body">
+            <input type="hidden" id="replyEnqId">
+            <label class="form-label small fw-semibold">Your Response</label>
+            <textarea class="form-control" id="replyEnqText" rows="4" required></textarea>
+          </div>
+          <div class="modal-footer"><button type="submit" class="btn btn-royal">Send Reply</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/properties.js"></script>
+  <script src="js/enquiries.js"></script>
+  <script src="js/site-visits.js"></script>
+  <script src="js/bookings.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = window.Auth.requireAuth(['Agent', 'Admin']);
+      if (!user) return;
+
+      const agents = window.DB.getTable('Agents');
+      const myAgent = agents.find((a) => Number(a.userId) === Number(user.id)) || agents[0];
+
+      const navItems = [
+        { type: 'label', text: 'Advisor Portal' },
+        { id: 'overview', label: 'Agent Overview', icon: 'bi-speedometer2' },
+        { id: 'profile', label: 'Agent Profile', icon: 'bi-person-badge' },
+        { id: 'add-property', label: 'Add New Property', icon: 'bi-plus-circle' },
+        { id: 'manage-properties', label: 'Manage Properties', icon: 'bi-houses' },
+        { id: 'enquiries', label: 'Customer Enquiries', icon: 'bi-chat-dots' },
+        { id: 'visits', label: 'Manage Site Visits', icon: 'bi-calendar-check' },
+        { id: 'bookings', label: 'Manage Bookings', icon: 'bi-bookmark-check' },
+        { id: 'notifications', label: 'Notifications', icon: 'bi-bell' }
+      ];
+
+      function renderPropertyFormFields(prefix, prop = null) {
+        const types = window.DB.getTable('PropertyTypes');
+        const locs = window.DB.getTable('Locations');
+        const amenities = window.DB.getTable('Amenities');
+        const esc = window.DB.escapeHtml;
+        return `
+          <div class="col-md-6"><label class="form-label small fw-semibold">Property Title</label><input type="text" class="form-control" id="${prefix}Title" value="${esc(prop?.title || '')}" required></div>
+          <div class="col-md-3"><label class="form-label small fw-semibold">Buy / Rent</label>
+            <select class="form-select" id="${prefix}Purpose">
+              ${['Buy', 'Rent'].map((pr) => `<option value="${pr}" ${(prop?.listingPurpose || 'Buy') === pr ? 'selected' : ''}>${pr}</option>`).join('')}
+            </select>
+          </div>
+          <div class="col-md-3"><label class="form-label small fw-semibold">Category</label>
+            <select class="form-select" id="${prefix}Category">
+              ${['Residential', 'Luxury Residential', 'Commercial', 'Land & Plots', 'Rental'].map((c) => `<option value="${c}" ${prop?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Property Type</label>
+            <select class="form-select" id="${prefix}Type">${types.map((t) => `<option value="${t.id}" ${Number(prop?.propertyTypeId) === Number(t.id) ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+          </div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Location</label>
+            <select class="form-select" id="${prefix}Loc">${locs.map((l) => `<option value="${l.id}" ${Number(prop?.locationId) === Number(l.id) ? 'selected' : ''}>${esc(l.area)}, ${esc(l.city)}</option>`).join('')}</select>
+          </div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Price (₹)</label><input type="number" class="form-control" id="${prefix}Price" value="${prop?.price || 25000000}" required></div>
+          <div class="col-md-3"><label class="form-label small fw-semibold">Bedrooms</label><input type="number" class="form-control" id="${prefix}Beds" value="${prop?.bedrooms ?? 3}" min="0"></div>
+          <div class="col-md-3"><label class="form-label small fw-semibold">Bathrooms</label><input type="number" class="form-control" id="${prefix}Baths" value="${prop?.bathrooms ?? 3}" min="0"></div>
+          <div class="col-md-3"><label class="form-label small fw-semibold">Area (Sq.Ft.)</label><input type="number" class="form-control" id="${prefix}Area" value="${prop?.areaSqFt || 2200}" required></div>
+          <div class="col-md-3"><label class="form-label small fw-semibold">Furnishing</label>
+            <select class="form-select" id="${prefix}Furn">
+              ${['Furnished', 'Semi-Furnished', 'Unfurnished'].map((f) => `<option value="${f}" ${prop?.furnishingStatus === f ? 'selected' : ''}>${f}</option>`).join('')}
+            </select>
+          </div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Image Asset</label>
+            <select class="form-select" id="${prefix}Img">
+              <option value="images/property-apartment.jpg" ${prop?.primaryImage?.includes('apartment') ? 'selected' : ''}>Luxury Apartment</option>
+              <option value="images/property-villa.jpg" ${prop?.primaryImage?.includes('villa') ? 'selected' : ''}>Contemporary Villa</option>
+              <option value="images/property-house.jpg" ${prop?.primaryImage?.includes('house') ? 'selected' : ''}>Independent House</option>
+              <option value="images/property-penthouse.jpg" ${prop?.primaryImage?.includes('penthouse') ? 'selected' : ''}>Sky Penthouse</option>
+              <option value="images/property-kitchen.jpg" ${prop?.primaryImage?.includes('kitchen') ? 'selected' : ''}>Luxury Kitchen Interior</option>
+              <option value="images/property-bedroom.jpg" ${prop?.primaryImage?.includes('bedroom') ? 'selected' : ''}>Master Bedroom Suite</option>
+              <option value="images/property-commercial.jpg" ${prop?.primaryImage?.includes('commercial') ? 'selected' : ''}>Commercial Tower</option>
+              <option value="images/property-plot.svg" ${prop?.primaryImage?.includes('plot') ? 'selected' : ''}>Estate Plot</option>
+            </select>
+          </div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Status</label>
+            <select class="form-select" id="${prefix}Status">
+              ${['Available', 'Booked', 'Sold'].map((s) => `<option value="${s}" ${prop?.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="col-12"><label class="form-label small fw-semibold">Description</label><textarea class="form-control" id="${prefix}Desc" rows="3" required>${esc(prop?.description || '')}</textarea></div>
+          <div class="col-12"><label class="form-label small fw-semibold d-block">Amenities</label>
+            <div class="d-flex flex-wrap gap-3">
+              ${amenities.map((a) => `
+                <div class="form-check">
+                  <input class="form-check-input ${prefix}-amenity-chk" type="checkbox" value="${a.id}" id="${prefix}Am${a.id}" ${prop?.amenityIds?.includes(a.id) ? 'checked' : ''}>
+                  <label class="form-check-label small" for="${prefix}Am${a.id}">${esc(a.name)}</label>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderSection(section) {
+        const content = document.getElementById('dashboardContent');
+        const titleEl = document.getElementById('sectionTitle');
+        const esc = window.DB.escapeHtml;
+        const allProps = window.DB.getEnrichedProperties();
+        const myProps = user.roleName === 'Admin' ? allProps : allProps.filter((p) => Number(p.agentId) === Number(myAgent.id));
+        const myPropIds = myProps.map((p) => Number(p.id));
+        const users = window.DB.getTable('Users');
+
+        if (section === 'overview') {
+          titleEl.textContent = 'Agent Overview';
+          const enqs = window.DB.getTable('Enquiries').filter((e) => myPropIds.includes(Number(e.propertyId)));
+          const visits = window.DB.getTable('SiteVisits').filter((v) => myPropIds.includes(Number(v.propertyId)));
+          const bookings = window.DB.getTable('Bookings').filter((b) => myPropIds.includes(Number(b.propertyId)));
+
+          content.innerHTML = `
+            <div class="row g-3 mb-4">
+              <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">My Listings</div><div class="stat-value">${myProps.length}</div></div><div class="stat-icon royal"><i class="bi bi-houses-fill"></i></div></div></div></div>
+              <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Enquiries</div><div class="stat-value">${enqs.length}</div></div><div class="stat-icon lavender"><i class="bi bi-chat-dots-fill"></i></div></div></div></div>
+              <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Site Visits</div><div class="stat-value">${visits.length}</div></div><div class="stat-icon gold"><i class="bi bi-calendar-check-fill"></i></div></div></div></div>
+              <div class="col-6 col-xl-3"><div class="stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Bookings</div><div class="stat-value">${bookings.length}</div></div><div class="stat-icon green"><i class="bi bi-bookmark-check-fill"></i></div></div></div></div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-card-header"><h6 class="mb-0 fw-bold">Portfolio Breakdown</h6></div>
+              <div class="panel-card-body"><div id="agentPortfolioChart"></div></div>
+            </div>
+          `;
+          window.DashboardUI.renderBarChart('agentPortfolioChart', [
+            { label: 'Available', value: myProps.filter((p) => p.status === 'Available').length },
+            { label: 'Booked', value: myProps.filter((p) => p.status === 'Booked').length },
+            { label: 'Sold', value: myProps.filter((p) => p.status === 'Sold').length },
+            { label: 'Enquiries', value: enqs.length },
+            { label: 'Visits', value: visits.length }
+          ]);
+        }
+
+        if (section === 'profile') {
+          titleEl.textContent = 'Agent Profile';
+          const freshUser = window.Auth.getCurrentUser();
+          content.innerHTML = `
+            <div class="panel-card" style="max-width:700px;">
+              <div class="panel-card-header"><h5 class="mb-0 fw-bold">Advisor Details</h5></div>
+              <div class="panel-card-body">
+                <form id="agentProfileForm" class="row g-3">
+                  <div class="col-md-6"><label class="form-label small fw-semibold">Full Name</label><input type="text" class="form-control" id="agName" value="${esc(freshUser.fullName)}" required></div>
+                  <div class="col-md-6"><label class="form-label small fw-semibold">RERA License</label><input type="text" class="form-control" id="agLicense" value="${esc(myAgent.licenseNo)}" required></div>
+                  <div class="col-md-6"><label class="form-label small fw-semibold">Specialization</label><input type="text" class="form-control" id="agSpec" value="${esc(myAgent.specialization)}" required></div>
+                  <div class="col-md-6"><label class="form-label small fw-semibold">Phone</label><input type="text" class="form-control" id="agPhone" value="${esc(freshUser.phone)}" required></div>
+                  <div class="col-12"><label class="form-label small fw-semibold">Bio</label><textarea class="form-control" id="agBio" rows="3">${esc(myAgent.bio)}</textarea></div>
+                  <div class="col-12"><button type="submit" class="btn btn-royal">Update Profile</button></div>
+                </form>
+              </div>
+            </div>
+          `;
+          document.getElementById('agentProfileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            window.DB.updateRecord('Users', freshUser.id, {
+              fullName: document.getElementById('agName').value.trim(),
+              phone: document.getElementById('agPhone').value.trim()
+            });
+            window.DB.updateRecord('Agents', myAgent.id, {
+              licenseNo: document.getElementById('agLicense').value.trim(),
+              specialization: document.getElementById('agSpec').value.trim(),
+              bio: document.getElementById('agBio').value.trim()
+            });
+            window.DB.showToast('Agent profile saved!', 'success');
+          });
+        }
+
+        if (section === 'add-property') {
+          titleEl.textContent = 'Add New Property';
+          content.innerHTML = `
+            <div class="panel-card">
+              <div class="panel-card-header"><h5 class="mb-0 fw-bold">Create Property Listing</h5></div>
+              <div class="panel-card-body">
+                <form id="addPropForm" class="row g-3">
+                  ${renderPropertyFormFields('add')}
+                  <div class="col-12"><button type="submit" class="btn btn-royal px-4">Publish Property</button></div>
+                </form>
+              </div>
+            </div>
+          `;
+          document.getElementById('addPropForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const amenityIds = Array.from(document.querySelectorAll('.add-amenity-chk:checked')).map((c) => Number(c.value));
+            window.PropertyModule.createProperty({
+              title: document.getElementById('addTitle').value.trim(),
+              listingPurpose: document.getElementById('addPurpose').value,
+              category: document.getElementById('addCategory').value,
+              propertyTypeId: document.getElementById('addType').value,
+              locationId: document.getElementById('addLoc').value,
+              price: document.getElementById('addPrice').value,
+              bedrooms: document.getElementById('addBeds').value,
+              bathrooms: document.getElementById('addBaths').value,
+              areaSqFt: document.getElementById('addArea').value,
+              furnishingStatus: document.getElementById('addFurn').value,
+              imageUrl: document.getElementById('addImg').value,
+              status: document.getElementById('addStatus').value,
+              description: document.getElementById('addDesc').value.trim(),
+              agentId: myAgent.id,
+              amenityIds
+            });
+            window.DB.showToast('Property published successfully!', 'success');
+            document.querySelector('[data-section="manage-properties"]').click();
+          });
+        }
+
+        if (section === 'manage-properties') {
+          titleEl.textContent = 'Manage Properties';
+          content.innerHTML = `
+            <div class="panel-card">
+              <div class="panel-card-header">
+                <h5 class="mb-0 fw-bold">My Property Listings (${myProps.length})</h5>
+                <div class="d-flex gap-2">
+                  <input type="text" class="form-control form-control-sm" id="agPropSearch" placeholder="Search title/city..." style="width:180px;">
+                  <select class="form-select form-select-sm" id="agPropStatus" style="width:130px;">
+                    <option value="">All Status</option><option value="Available">Available</option><option value="Booked">Booked</option><option value="Sold">Sold</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-responsive"><table class="table table-luxury mb-0">
+                <thead><tr><th>ID</th><th>Title</th><th>Purpose</th><th>Location</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="agPropTbody"></tbody>
+              </table></div>
+            </div>
+          `;
+          function renderAgPropsTable() {
+            const q = (document.getElementById('agPropSearch').value || '').toLowerCase();
+            const st = document.getElementById('agPropStatus').value;
+            const filtered = myProps.filter((p) =>
+              (!q || p.title.toLowerCase().includes(q) || p.city.toLowerCase().includes(q)) &&
+              (!st || p.status === st)
+            );
+            document.getElementById('agPropTbody').innerHTML = filtered.map((p) => `
+              <tr>
+                <td>#${p.id}</td>
+                <td class="fw-semibold"><a href="property-details.html?id=${p.id}">${esc(p.title)}</a></td>
+                <td><span class="badge bg-light text-dark border">${esc(p.listingPurpose)}</span></td>
+                <td>${esc(p.locationName)}, ${esc(p.city)}</td>
+                <td class="fw-bold text-royal">${window.DB.formatINR(p.price, p.listingPurpose)}</td>
+                <td><span class="badge ${p.status === 'Available' ? 'bg-success' : p.status === 'Booked' ? 'bg-warning text-dark' : 'bg-danger'}">${esc(p.status)}</span></td>
+                <td>
+                  <button class="btn btn-sm btn-outline-royal edit-prop-btn" data-id="${p.id}"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm btn-outline-danger del-prop-btn" data-id="${p.id}"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>
+            `).join('') || '<tr><td colspan="7" class="text-center text-muted py-4">No matching properties.</td></tr>';
+
+            content.querySelectorAll('.edit-prop-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const prop = allProps.find((p) => Number(p.id) === Number(btn.dataset.id));
+                document.getElementById('editPropFields').innerHTML = `<input type="hidden" id="editPropId" value="${prop.id}">` + renderPropertyFormFields('edit', prop);
+                new bootstrap.Modal(document.getElementById('editPropModal')).show();
+              });
+            });
+            content.querySelectorAll('.del-prop-btn').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                window.DB.confirmAction('Delete Property', 'Are you sure you want to delete this property listing?', () => {
+                  window.PropertyModule.deleteProperty(btn.dataset.id);
+                  window.DB.showToast('Property deleted.', 'info');
+                  renderSection('manage-properties');
+                });
+              });
+            });
+          }
+          document.getElementById('agPropSearch').addEventListener('input', renderAgPropsTable);
+          document.getElementById('agPropStatus').addEventListener('change', renderAgPropsTable);
+          renderAgPropsTable();
+        }
+
+        if (section === 'enquiries') {
+          titleEl.textContent = 'Customer Enquiries';
+          const enqs = window.DB.getTable('Enquiries').filter((e) => myPropIds.includes(Number(e.propertyId)));
+          content.innerHTML = enqs.length ? `
+            <div class="panel-card"><div class="table-responsive"><table class="table table-luxury mb-0">
+              <thead><tr><th>Customer</th><th>Property</th><th>Enquiry</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${enqs.map((e) => {
+                  const u = users.find((usr) => Number(usr.id) === Number(e.userId)) || { fullName: 'Client' };
+                  const p = allProps.find((pr) => Number(pr.id) === Number(e.propertyId)) || { title: 'Property' };
+                  return `<tr>
+                    <td>${esc(u.fullName)}</td>
+                    <td class="fw-semibold">${esc(p.title)}</td>
+                    <td><div class="fw-semibold">${esc(e.subject)}</div><small class="text-muted">${esc(e.message)}</small></td>
+                    <td><span class="badge ${e.status === 'Replied' ? 'bg-success' : 'bg-warning text-dark'}">${esc(e.status)}</span></td>
+                    <td><button class="btn btn-sm btn-royal reply-enq-btn" data-id="${e.id}">Reply</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table></div></div>` : `<div class="empty-state-box"><i class="bi bi-chat-dots"></i><h5>No Enquiries</h5></div>`;
+          content.querySelectorAll('.reply-enq-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              document.getElementById('replyEnqId').value = btn.dataset.id;
+              new bootstrap.Modal(document.getElementById('replyEnqModal')).show();
+            });
+          });
+        }
+
+        if (section === 'visits') {
+          titleEl.textContent = 'Manage Site Visits';
+          const visits = window.DB.getTable('SiteVisits').filter((v) => myPropIds.includes(Number(v.propertyId)));
+          content.innerHTML = visits.length ? `
+            <div class="panel-card"><div class="table-responsive"><table class="table table-luxury mb-0">
+              <thead><tr><th>Customer</th><th>Property</th><th>Schedule</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${visits.map((v) => {
+                  const u = users.find((usr) => Number(usr.id) === Number(v.userId)) || { fullName: 'Client' };
+                  const p = allProps.find((pr) => Number(pr.id) === Number(v.propertyId)) || { title: 'Property' };
+                  return `<tr>
+                    <td>${esc(u.fullName)}</td>
+                    <td class="fw-semibold">${esc(p.title)}</td>
+                    <td>${esc(v.visitDate)} ${esc(v.visitTime)}</td>
+                    <td><span class="badge bg-secondary">${esc(v.status)}</span></td>
+                    <td>
+                      <select class="form-select form-select-sm visit-status-sel" data-id="${v.id}" style="width:130px;">
+                        ${['Pending', 'Approved', 'Completed', 'Cancelled'].map((s) => `<option value="${s}" ${v.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      </select>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table></div></div>` : `<div class="empty-state-box"><i class="bi bi-calendar"></i><h5>No Site Visits</h5></div>`;
+          content.querySelectorAll('.visit-status-sel').forEach((sel) => {
+            sel.addEventListener('change', () => {
+              window.SiteVisitsModule.updateStatus(sel.dataset.id, sel.value);
+              window.DB.showToast('Site visit status updated!', 'success');
+            });
+          });
+        }
+
+        if (section === 'bookings') {
+          titleEl.textContent = 'Manage Bookings';
+          const bookings = window.DB.getTable('Bookings').filter((b) => myPropIds.includes(Number(b.propertyId)));
+          content.innerHTML = bookings.length ? `
+            <div class="panel-card"><div class="table-responsive"><table class="table table-luxury mb-0">
+              <thead><tr><th>Booking</th><th>Customer</th><th>Property</th><th>Token</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${bookings.map((b) => {
+                  const u = users.find((usr) => Number(usr.id) === Number(b.userId)) || { fullName: 'Client' };
+                  const p = allProps.find((pr) => Number(pr.id) === Number(b.propertyId)) || { title: 'Property' };
+                  return `<tr>
+                    <td>#${b.id}</td>
+                    <td>${esc(u.fullName)}</td>
+                    <td class="fw-semibold">${esc(p.title)}</td>
+                    <td class="fw-bold text-royal">${window.DB.formatINR(b.tokenAmount)}</td>
+                    <td><span class="badge bg-secondary">${esc(b.status)}</span></td>
+                    <td>
+                      <select class="form-select form-select-sm book-status-sel" data-id="${b.id}" style="width:130px;">
+                        ${['Pending', 'Confirmed', 'Cancelled'].map((s) => `<option value="${s}" ${b.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                      </select>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table></div></div>` : `<div class="empty-state-box"><i class="bi bi-bookmark"></i><h5>No Bookings</h5></div>`;
+          content.querySelectorAll('.book-status-sel').forEach((sel) => {
+            sel.addEventListener('change', () => {
+              window.BookingsModule.updateStatus(sel.dataset.id, sel.value);
+              window.DB.showToast('Booking status updated!', 'success');
+            });
+          });
+        }
+
+        if (section === 'notifications') {
+          titleEl.textContent = 'Notifications';
+          content.innerHTML = window.DashboardUI.renderNotificationsPanel(user.id);
+          document.getElementById('markAllReadBtn')?.addEventListener('click', () => {
+            const all = window.DB.getTable('Notifications').map((n) => Number(n.userId) === Number(user.id) ? { ...n, isRead: true } : n);
+            window.DB.saveTable('Notifications', all);
+            renderSection('notifications');
+          });
+        }
+      }
+
+      document.getElementById('editPropForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editPropId').value;
+        const amenityIds = Array.from(document.querySelectorAll('.edit-amenity-chk:checked')).map((c) => Number(c.value));
+        window.PropertyModule.updateProperty(id, {
+          title: document.getElementById('editTitle').value.trim(),
+          listingPurpose: document.getElementById('editPurpose').value,
+          category: document.getElementById('editCategory').value,
+          propertyTypeId: document.getElementById('editType').value,
+          locationId: document.getElementById('editLoc').value,
+          price: document.getElementById('editPrice').value,
+          bedrooms: document.getElementById('editBeds').value,
+          bathrooms: document.getElementById('editBaths').value,
+          areaSqFt: document.getElementById('editArea').value,
+          furnishingStatus: document.getElementById('editFurn').value,
+          imageUrl: document.getElementById('editImg').value,
+          status: document.getElementById('editStatus').value,
+          description: document.getElementById('editDesc').value.trim(),
+          amenityIds
+        });
+        bootstrap.Modal.getInstance(document.getElementById('editPropModal')).hide();
+        window.DB.showToast('Property updated!', 'success');
+        renderSection('manage-properties');
+      });
+
+      document.getElementById('replyEnqForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        window.EnquiriesModule.reply(document.getElementById('replyEnqId').value, document.getElementById('replyEnqText').value);
+        bootstrap.Modal.getInstance(document.getElementById('replyEnqModal')).hide();
+        e.target.reset();
+        window.DB.showToast('Reply sent to customer!', 'success');
+        renderSection('enquiries');
+      });
+
+      window.DashboardUI.initShell({
+        user,
+        roleLabel: user.roleName,
+        navItems,
+        activeSection: 'overview',
+        onSectionChange: renderSection
+      });
+      renderSection('overview');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Enquiries | ESTATELY</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <div id="mainNavbar"></div>
+
+  <section class="py-5">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <span class="section-eyebrow">Client Desk</span>
+          <h1 class="h2 fw-bold mb-0">My Property Enquiries</h1>
+        </div>
+        <a href="properties.html" class="btn btn-outline-royal btn-sm">Explore Properties</a>
+      </div>
+      <div id="enquiriesWrap"></div>
+    </div>
+  </section>
+
+  <div id="mainFooter"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = window.Auth.requireAuth();
+      if (!user) return;
+      window.Auth.renderPublicNavbar('');
+      window.Auth.renderPublicFooter();
+
+      const esc = window.DB.escapeHtml;
+      const props = window.DB.getEnrichedProperties();
+      const enqs = window.DB.getTable('Enquiries').filter((e) => Number(e.userId) === Number(user.id));
+      const wrap = document.getElementById('enquiriesWrap');
+
+      if (!enqs.length) {
+        wrap.innerHTML = `<div class="empty-state-box"><i class="bi bi-chat-dots"></i><h5>No Enquiries Submitted</h5><p class="text-muted">Visit any property page to send an enquiry to its assigned advisor.</p><a href="properties.html" class="btn btn-royal btn-sm">Browse Properties</a></div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <div class="ai-card p-0 overflow-hidden"><div class="table-responsive"><table class="table mb-0">
+          <thead class="table-light"><tr><th>Property</th><th>Subject &amp; Message</th><th>Advisor Reply</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            ${enqs.map((e) => {
+              const p = props.find((pr) => Number(pr.id) === Number(e.propertyId)) || { title: 'Property' };
+              return `<tr>
+                <td class="fw-semibold"><a href="property-details.html?id=${e.propertyId}">${esc(p.title)}</a></td>
+                <td><div class="fw-semibold">${esc(e.subject)}</div><small class="text-muted">${esc(e.message)}</small></td>
+                <td class="small">${e.reply ? esc(e.reply) : '<span class="text-muted">Awaiting reply</span>'}</td>
+                <td><span class="badge ${e.status === 'Replied' ? 'bg-success' : 'bg-warning text-dark'}">${esc(e.status)}</span></td>
+                <td class="small text-muted">${esc(e.createdAt)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table></div></div>
+      `;
+    });
+  </script>
+</body>
+</html>

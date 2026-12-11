@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Favourites | ESTATELY</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/responsive.css" rel="stylesheet">
+</head>
+<body>
+  <div id="mainNavbar"></div>
+
+  <section class="py-5">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <span class="section-eyebrow">Saved Collection</span>
+          <h1 class="h2 fw-bold mb-0">My Favourite Properties</h1>
+        </div>
+        <a href="properties.html" class="btn btn-outline-royal btn-sm">Browse More</a>
+      </div>
+      <div class="row g-4" id="favGrid"></div>
+    </div>
+  </section>
+
+  <div id="mainFooter"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/favourites.js"></script>
+  <script src="js/properties.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = window.Auth.requireAuth();
+      if (!user) return;
+      window.Auth.renderPublicNavbar('favourites');
+      window.Auth.renderPublicFooter();
+
+      const grid = document.getElementById('favGrid');
+      function render() {
+        const favs = window.FavouritesModule.getUserFavouriteProperties(user.id);
+        if (!favs.length) {
+          grid.innerHTML = `<div class="col-12"><div class="empty-state-box"><i class="bi bi-heart"></i><h5>No Favourites Saved</h5><p class="text-muted">Click the heart icon on any property to save it here.</p><a href="properties.html" class="btn btn-royal btn-sm">Explore Properties</a></div></div>`;
+          return;
+        }
+        grid.innerHTML = favs.map((p) => window.PropertyModule.renderCard(p)).join('');
+        grid.querySelectorAll('[data-fav-id]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.FavouritesModule.toggle(btn.dataset.favId, btn);
+            render();
+          });
+        });
+      }
+      render();
+    });
+  </script>
+</body>
+</html>
