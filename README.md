@@ -1,57 +1,99 @@
+<div align="center">
+
 # ESTATELY – AI-Powered Real Estate Management Platform
 
-> **Find Your Place. Define Your Lifestyle.**
+**Find Your Place. Define Your Lifestyle.**
 
-A luxury, responsive, frontend-only Real Estate Management Platform built with **HTML5, CSS3, Vanilla JavaScript (ES6+), Bootstrap 5, Bootstrap Icons, and LocalStorage**. Designed with a Royal Blue, Luxury Ivory, Pure White, Champagne Gold, and Soft Lavender aesthetic, ESTATELY provides complete public property discovery, simulated AI advisory tools, and three role-based management dashboards (**Customer**, **Agent**, and **Admin**).
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Bootstrap 5](https://img.shields.io/badge/Bootstrap_5-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![LocalStorage](https://img.shields.io/badge/Data-LocalStorage-234B91?style=for-the-badge)
 
----
+*A luxury, responsive, frontend-only Real Estate Management Platform featuring public property discovery, simulated AI advisory tools, and three role-based enterprise dashboards.*
 
-## Project Overview
+[![ESTATELY Homepage Banner](docs/screenshots/homepage.png)](docs/screenshots/homepage.png)
 
-ESTATELY simulates a full-stack commercial real estate platform entirely in the browser using **15 relational LocalStorage data collections** linked by IDs. Visitors can browse curated residential and commercial properties across Pune, Mumbai, Nashik, Bangalore, and Hyderabad, filter and sort listings in Grid or List view, estimate illustrative property values, and interact with role-specific portals for enquiries, site visits, bookings, and demo payments.
-
----
-
-## Main Features
-
-- **Luxury Public Website:** 11-section homepage with full-screen hero, floating Buy/Rent search panel, statistics strip, featured properties, 6 visual property categories, agent profiles, client testimonials, and newsletter subscription.
-- **Advanced Search, Filtering & Sorting:** Search by keyword/city/location; filter by Buy/Rent, property type, city, location, min/max price, bedrooms, bathrooms, furnishing status, and availability; sort by newest, lowest price, or highest price; toggle between Grid and List views with pagination.
-- **Interactive Property Details:** Multi-image gallery switcher, specifications, amenity chips, client reviews, advisor profile, inline Contact Agent form, Schedule Site Visit modal, Demo Booking modal, and Similar Properties.
-- **Simulated AI Features (Frontend Heuristics):**
-  - **Smart Property Recommendations:** Scores and ranks available properties by preferred city, property type, bedrooms, and budget.
-  - **Interactive Property Price Estimator:** Calculates an illustrative market valuation, price range, and ₹/sq.ft rate based on location, property type, area, bedrooms, and furnishing status.
-  - **Smart Property Matching:** Dynamically surfaces matching listings alongside active search filters.
-- **Role-Based Dashboards & CRUD:**
-  - **Customer Dashboard:** Overview with Recent Activities & Smart Picks, Profile editor, Favourites, Enquiries, Site Visits, Bookings, and Notifications.
-  - **Agent Dashboard:** Overview with CSS portfolio chart, Advisor Profile, Add/Edit/Delete Properties (with Buy/Rent & amenities), live table search/filtering, Customer Enquiries (with reply modal), Site Visit status management, and Booking management.
-  - **Admin Dashboard:** Enterprise overview with live LocalStorage metrics (Total Users, Agents, Properties, Available, Sold, Enquiries, Bookings, Demo Revenue), CSS bar charts, Quick Actions, User/Agent management, Property/Category/Location/Amenity CRUD, Enquiries, Site Visits, Bookings, Demo Payments, Reviews, Reports & Analytics, and Website Settings.
+</div>
 
 ---
 
-## Technology Stack
+## Introduction & Project Overview
 
-- **Markup & Styling:** HTML5, CSS3 (Custom Design System + Responsive Media Queries), Bootstrap 5.3, Bootstrap Icons 1.11
-- **Fonts:** Playfair Display & Inter (Google Fonts)
-- **Logic & State:** Vanilla JavaScript (ES6+), Browser `LocalStorage` (15 relational tables)
+**ESTATELY – Premium Real Estate** is a complete frontend web application built exclusively with **HTML5, CSS3, Vanilla JavaScript (ES6+), Bootstrap 5, Bootstrap Icons, and LocalStorage**. Designed with a Royal Blue (`#234B91`), Deep Navy (`#18345F`), Luxury Ivory (`#FAF9F6`), Champagne Gold (`#C5A46D`), and Soft Lavender (`#EAE6F5`) design system, it simulates an end-to-end commercial real estate platform without any backend server or external database.
 
----
+All application data is persisted in the browser using **15 relational JavaScript collections** in `LocalStorage` across 5 major Indian real estate corridors (**Mumbai, Pune, Bangalore, Hyderabad, and Nashik**).
 
-## Project Modules
-
-| Module | Pages |
-| :--- | :--- |
-| **Public Website** | `index.html`, `about.html`, `properties.html`, `property-details.html`, `contact.html`, `login.html`, `register.html` |
-| **Customer Portal** | `user-dashboard.html`, `favourites.html`, `enquiries.html`, `site-visits.html`, `bookings.html` |
-| **Agent Portal** | `agent-dashboard.html` |
-| **Admin Portal** | `admin-dashboard.html` |
-
-### Logical Data Collections (`js/data.js` & `js/storage.js`)
-
-`Roles`, `Users`, `Agents`, `Properties`, `PropertyTypes`, `PropertyImages`, `Locations`, `Amenities`, `PropertyAmenities`, `Favorites`, `Enquiries`, `SiteVisits`, `Bookings`, `Payments`, `Reviews` (plus `Notifications` and `WebsiteSettings`).
+> **Note on Live Demo:** This repository is a static frontend project. You can run it locally in seconds using any static HTTP server or deploy it directly via GitHub Pages.
 
 ---
 
-## Project Folder Structure
+## Key Features
+
+- **11-Section Luxury Homepage:** Full-screen architectural hero, floating Buy/Rent search panel, statistics strip, featured properties, 6 visual property categories, value proposition cards, simulated AI tools, certified agents, testimonials, CTA, and newsletter footer.
+- **Advanced Property Discovery:** Search by keyword/city/area; filter by Buy/Rent, property type, city, location, price range, bedrooms, bathrooms, furnishing, and status; sort by newest or price; toggle between **Grid** and **List** views with pagination.
+- **Role-Based Dashboards:** Dedicated portals for **Customer**, **Agent**, and **Admin** with a Royal Blue sidebar, live LocalStorage statistics, CSS bar charts, Bootstrap confirmation modals, and toast notifications.
+- **Complete CRUD & Workflows:** Create, read, update, and delete properties, categories, locations, amenities, users, enquiries, site visits, bookings, demo payments, and reviews.
+- **Simulated Frontend Intelligence:** Smart Property Recommendations, Interactive Property Price Estimator, and Smart Property Matching implemented with deterministic JavaScript heuristics (no external AI/ML APIs).
+
+---
+
+## Application Screenshot Gallery
+
+### Public Website
+
+| Homepage | Property Listings | Property Details |
+| :---: | :---: | :---: |
+| ![Homepage](docs/screenshots/homepage.png) | ![Property Listings](docs/screenshots/property-listings.png) | ![Property Details](docs/screenshots/property-details.png) |
+
+| About Us | Contact Us | Login (Split-Screen) | Registration |
+| :---: | :---: | :---: | :---: |
+| ![About Us](docs/screenshots/about.png) | ![Contact Us](docs/screenshots/contact.png) | ![Login](docs/screenshots/login.png) | ![Registration](docs/screenshots/registration.png) |
+
+### Simulated AI Advisory Tools
+
+| Smart Property Recommendations | Property Price Estimator |
+| :---: | :---: |
+| ![Smart Recommendations](docs/screenshots/smart-recommendations.png) | ![Price Estimator](docs/screenshots/price-estimator.png) |
+
+### Customer & Agent Dashboards
+
+| Customer Dashboard | Customer Favourites | Agent Dashboard |
+| :---: | :---: | :---: |
+| ![Customer Dashboard](docs/screenshots/customer-dashboard.png) | ![Customer Favourites](docs/screenshots/customer-favourites.png) | ![Agent Dashboard](docs/screenshots/agent-dashboard.png) |
+
+| Agent Add Property | Agent Manage Properties |
+| :---: | :---: |
+| ![Add Property](docs/screenshots/add-property.png) | ![Manage Properties](docs/screenshots/manage-properties.png) |
+
+### Admin Enterprise Dashboard
+
+| Admin Overview | Manage Users | Manage Properties | Reports & Analytics |
+| :---: | :---: | :---: | :---: |
+| ![Admin Dashboard](docs/screenshots/admin-dashboard.png) | ![Admin Users](docs/screenshots/admin-users.png) | ![Admin Properties](docs/screenshots/admin-properties.png) | ![Analytics](docs/screenshots/analytics.png) |
+
+### Mobile Responsive Views (`390×844`)
+
+| Mobile Homepage | Mobile Property Listings |
+| :---: | :---: |
+| <img src="docs/screenshots/mobile-homepage.png" width="260" alt="Mobile Homepage"> | <img src="docs/screenshots/mobile-properties.png" width="260" alt="Mobile Listings"> |
+
+---
+
+## Modules Overview
+
+- **Public Website:** `index.html`, `about.html`, `properties.html`, `property-details.html`, `contact.html`, `login.html`, `register.html`
+- **Customer Dashboard (`user-dashboard.html`):** Overview with Recent Activities & Smart Picks, My Profile, Favourite Properties (`favourites.html`), My Enquiries (`enquiries.html`), My Site Visits (`site-visits.html`), My Bookings (`bookings.html`), Notifications.
+- **Agent Dashboard (`agent-dashboard.html`):** Agent Overview with Portfolio CSS Chart, Agent Profile, Add New Property, Manage Properties (with search/status filter, Edit modal, Delete modal), Customer Enquiries (with Reply modal), Manage Site Visits, Manage Bookings, Notifications.
+- **Admin Dashboard (`admin-dashboard.html`):** Admin Overview (8 live KPI cards, Quick Actions, CSS Bar Charts, Latest Properties, Recent Enquiries), Manage Users, Manage Agents, Manage Properties, Property Categories, Locations, Amenities, Enquiries, Site Visits, Bookings, Demo Payments, Reviews, Reports & Analytics, Website Settings (including Reset Demo Database).
+
+See [docs/FEATURES.md](docs/FEATURES.md) for the complete module breakdown.
+
+---
+
+## Project Architecture & Data Model
+
+### Folder Structure
 
 ```text
 estately-real-estate-platform/
@@ -88,37 +130,52 @@ estately-real-estate-platform/
 │   ├── bookings.js
 │   ├── ai-features.js
 │   └── dashboard.js
-└── images/
-    ├── property-apartment.jpg
-    ├── property-bedroom.jpg
-    ├── property-commercial.jpg
-    ├── property-house.jpg
-    ├── property-kitchen.jpg
-    ├── property-penthouse.jpg
-    ├── property-plot.svg
-    └── property-villa.jpg
+├── images/
+│   ├── property-apartment.jpg
+│   ├── property-bedroom.jpg
+│   ├── property-commercial.jpg
+│   ├── property-house.jpg
+│   ├── property-kitchen.jpg
+│   ├── property-penthouse.jpg
+│   ├── property-plot.svg
+│   └── property-villa.jpg
+└── docs/
+    ├── FEATURES.md
+    ├── DATA-MODEL.md
+    ├── TESTING.md
+    └── screenshots/
 ```
+
+### 15 Logical Data Collections & Relationships
+
+All entities are stored as JavaScript arrays in `LocalStorage` (prefixed with `estately_db_v1_`), **not** a SQL database:
+
+`Roles` (1:M) → `Users` (1:0..1) → `Agents` (1:M) → `Properties` ← (M:1) `PropertyTypes` / `Locations`  
+`Properties` (1:M) → `PropertyImages`, `PropertyAmenities` (M:M `Amenities`), `Favorites`, `Enquiries`, `SiteVisits`, `Bookings` (1:1 `Payments`), `Reviews`.
+
+See [docs/DATA-MODEL.md](docs/DATA-MODEL.md) for the full schema and foreign-key mapping.
 
 ---
 
-## Instructions to Run Locally
+## Installation & Running Locally
 
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/Gayatrigawali07/estately-real-estate-platform.git
    cd estately-real-estate-platform
    ```
-2. **Serve locally** (using Python, VS Code Live Server, or any static file server):
+2. **Start a local static server** (Python, Node `serve`, or VS Code Live Server):
    ```bash
    python -m http.server 8090
    ```
-3. Open `http://localhost:8090/index.html` in your browser.
+3. **Open in your browser:**
+   Navigate to `http://localhost:8090/index.html`.
 
 ---
 
 ## Demo Login Credentials
 
-Use the quick **Demo Role Login** buttons on `login.html` or enter the following demonstration credentials:
+Use the **Quick Demo Role Login** buttons on `login.html` or enter these demonstration credentials:
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
@@ -128,19 +185,24 @@ Use the quick **Demo Role Login** buttons on `login.html` or enter the following
 
 ---
 
-## Screenshots
+## Testing & Security Limitations
 
-> Add your captured screenshots in a `screenshots/` folder (optional) and link them here, or preview the live pages locally:
-- **Homepage & Hero Search:** `index.html`
-- **Property Discovery (Grid/List & Filters):** `properties.html`
-- **Property Details & Gallery:** `property-details.html?id=1`
-- **Admin Enterprise Dashboard:** `admin-dashboard.html`
+- **Testing Report:** See [docs/TESTING.md](docs/TESTING.md) for executed browser tests across desktop (`1440×900`) and mobile (`390×844`) viewports, role logins, filters, and simulated AI tools.
+- **Security Limitations:** Authentication, role checks, and demo payments are simulated on the client side using `LocalStorage` for demonstration purposes only and are **not secure for production use**.
+- **AI Disclaimer:** Recommendation scores and price estimates are deterministic frontend calculations, not real machine learning models.
 
 ---
 
-## Project Limitations
+## Future Enhancements
 
-- **Frontend-Only Persistence:** All data is stored in the browser's `LocalStorage`. Clearing browser storage resets the data back to the initial seed dataset (or you can reset it from **Admin Dashboard → Website Settings → Reset Demo Database**).
-- **Authentication Simulation:** Login, registration, and role-based route checks are implemented in client-side JavaScript for demonstration purposes only and are **not secure for production use**.
-- **Simulated AI Features:** Smart Property Recommendations, Smart Matching, and the Property Price Estimator use deterministic JavaScript formulas and heuristics—not real machine learning or external AI APIs.
-- **Demo Payments:** Payment statuses and transaction references are simulated for workflow demonstration only.
+- Connect to a REST/GraphQL backend (Node.js/PostgreSQL) with JWT authentication and server-side RBAC.
+- Integrate real-time map clustering (Leaflet / Mapbox) and cloud image uploads.
+- Add PDF brochure export and real payment gateway webhooks.
+
+---
+
+## Author
+
+**Gayatri Gawali**  
+GitHub: [@Gayatrigawali07](https://github.com/Gayatrigawali07)  
+Repository: [estately-real-estate-platform](https://github.com/Gayatrigawali07/estately-real-estate-platform)
